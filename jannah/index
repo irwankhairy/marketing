@@ -1,1 +1,603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campaign Analysis — Jannah New</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#111;--ink2:#444;--ink3:#888;
+  --paper:#fff;--paper2:#f8f7f3;--paper3:#efede7;
+  --gold:#b8965a;--gold-bg:#f9f2e7;
+  --green:#2c6e49;--green-bg:#edf7f0;
+  --amber:#c97a0a;--amber-bg:#fef5e7;
+  --red:#b03030;--red-bg:#fdf2f2;
+  --serif:'Playfair Display',Georgia,serif;
+  --mono:'Courier Prime','Courier New',monospace;
+  --border:1px solid #1a1a1a;
+  --border-light:1px solid #d8d5cc;
+}
+body{font-family:var(--mono);background:var(--paper);color:var(--ink);min-height:100vh;font-size:14px;line-height:1.6}
+.site-header{border-bottom:3px double var(--ink);padding:1.75rem 2.5rem 1.25rem}
+.hd-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem}
+.masthead{font-family:var(--serif);font-size:2.6rem;font-weight:700;letter-spacing:-1px;line-height:1}
+.masthead em{font-style:italic;font-weight:400}
+.hd-meta{text-align:right;font-size:11px;color:var(--ink3);line-height:1.9}
+.hd-meta strong{color:var(--ink);font-family:var(--serif);font-style:italic}
+.hd-rule{border:none;border-top:var(--border);margin:.6rem 0 .4rem}
+.hd-sub{font-size:10.5px;color:var(--ink3);text-transform:uppercase;letter-spacing:.14em;display:flex;gap:1.75rem}
+.hd-sub span::before{content:"◆ "}
+.wrap{max-width:1100px;margin:0 auto;padding:0 2.5rem 3rem}
+.section-title{font-family:var(--serif);font-size:1.3rem;font-weight:600;border-bottom:var(--border);padding-bottom:.45rem;margin:2rem 0 1.15rem;display:flex;justify-content:space-between;align-items:baseline}
+.section-title em{font-size:.9rem;font-weight:400;color:var(--ink3);font-style:italic}
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--ink);border:var(--border);margin-bottom:2rem}
+.kpi-card{background:var(--paper);padding:1.15rem .9rem;text-align:center}
+.kpi-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--ink3);margin-bottom:.4rem}
+.kpi-val{font-family:var(--serif);font-size:1.75rem;font-weight:700;line-height:1;color:var(--ink)}
+.kpi-val.hi{color:var(--gold)}
+.kpi-sub{font-size:10.5px;color:var(--ink3);margin-top:.25rem}
+.ov-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1.75rem}
+.ov-table th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3);padding:.45rem .7rem;border-bottom:var(--border);font-weight:400;text-align:left;white-space:nowrap}
+.ov-table td{padding:.6rem .7rem;border-bottom:var(--border-light);vertical-align:middle}
+.ov-table tr:last-child td{border-bottom:none}
+.ov-table tr:hover td{background:var(--paper2)}
+.ov-table tr.best-row td{background:var(--green-bg)}
+.camp-link{font-weight:700;cursor:pointer;color:var(--ink);font-size:12.5px}
+.camp-link:hover{text-decoration:underline;color:var(--gold)}
+.num{font-family:var(--mono);font-weight:700}
+.g{color:var(--green)}.w{color:var(--amber)}.b{color:var(--red)}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid}
+.badge-g{border-color:var(--green);color:var(--green);background:var(--green-bg)}
+.badge-w{border-color:var(--amber);color:var(--amber);background:var(--amber-bg)}
+.badge-b{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.type-pill{font-family:var(--mono);font-size:10px;background:var(--ink);color:var(--paper);padding:2px 7px;letter-spacing:.06em;vertical-align:middle;margin-left:5px}
+.tab-bar{display:flex;border:var(--border);overflow-x:auto}
+.tab-btn{font-family:var(--mono);font-size:11px;padding:.55rem .9rem;border:none;border-right:var(--border-light);background:var(--paper2);cursor:pointer;white-space:nowrap;letter-spacing:.04em;transition:all .15s;flex-shrink:0;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.tab-btn:last-child{border-right:none}
+.tab-btn:hover{background:var(--paper3)}
+.tab-btn.active{background:var(--ink);color:var(--paper)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-g{background:var(--green)}.dot-w{background:var(--amber)}.dot-b{background:var(--red)}
+.camp-panel{display:none;border:var(--border);border-top:none;padding:1.75rem}
+.camp-panel.active{display:block}
+.cp-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:var(--border-light)}
+.cp-title{font-family:var(--serif);font-size:1.4rem;font-weight:600}
+.cp-meta{text-align:right;font-size:11px;color:var(--ink3);line-height:1.9}
+.summary-box{background:var(--paper2);border-left:3px solid var(--ink);padding:.9rem 1.15rem;font-size:13px;line-height:1.75;margin-bottom:1.5rem;font-style:italic;font-family:var(--serif);color:var(--ink2)}
+.mx-table{width:100%;border-collapse:collapse;margin-bottom:1.6rem;font-size:12.5px}
+.mx-table th{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--ink3);text-align:left;padding:.45rem .7rem;border-bottom:var(--border);font-weight:400}
+.mx-table td{padding:.55rem .7rem;border-bottom:var(--border-light);vertical-align:top}
+.mx-table tr:last-child td{border-bottom:none}
+.mx-table .mn{font-weight:700}.mx-table .mv{font-weight:700;font-size:13px}.mx-table .mi{font-size:11.5px;color:var(--ink2);line-height:1.5}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.5rem}
+.box-title{font-family:var(--serif);font-size:.95rem;font-weight:600;margin-bottom:.7rem;padding-bottom:.35rem;border-bottom:var(--border-light)}
+.issue{display:flex;gap:.5rem;font-size:12px;margin-bottom:.5rem;line-height:1.55;padding-bottom:.45rem;border-bottom:1px dashed var(--paper3)}
+.issue:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.issue-n{font-family:var(--serif);font-weight:700;color:var(--amber);flex-shrink:0;font-size:.95rem;line-height:1.3}
+.rec{border:var(--border-light);padding:.7rem .9rem;margin-bottom:.5rem}
+.rec:last-child{margin-bottom:0}
+.rec-title{font-weight:700;font-size:12.5px;margin-bottom:.25rem}
+.rec-detail{font-size:11.5px;color:var(--ink2);line-height:1.5;margin-bottom:.35rem}
+.rec-tags{display:flex;gap:.4rem;flex-wrap:wrap}
+.tag{font-size:10px;padding:2px 7px;letter-spacing:.05em}
+.tag-hi{background:var(--ink);color:var(--paper)}
+.tag-gold{background:var(--gold-bg);color:var(--gold)}
+.tag-time{border:1px solid var(--paper3);color:var(--ink3)}
+.pr-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:1.75rem}
+.pr-table th{font-size:10px;text-transform:uppercase;letter-spacing:.1em;padding:.45rem .7rem;border:var(--border-light);background:var(--paper2);font-weight:700;color:var(--ink);text-align:center}
+.pr-table td{padding:.6rem .7rem;border:var(--border-light);vertical-align:top}
+.pr-num{font-family:var(--serif);font-size:1.4rem;font-weight:700;color:var(--paper3);margin-right:.4rem}
+.pr-rec{font-weight:700;font-size:12px}.pr-camp{font-size:11px;color:var(--ink3);margin-top:2px}
+.pill{display:inline-block;font-size:10px;padding:2px 8px}
+.pill-h{background:var(--ink);color:var(--paper)}.pill-m{background:var(--paper3);color:var(--ink)}
+.pill-easy{background:var(--gold-bg);color:var(--gold)}.pill-med{background:var(--amber-bg);color:var(--amber)}
+.conclusion{border:var(--border);padding:1.5rem 1.75rem;background:var(--paper2);margin-top:.5rem}
+.conclusion-title{font-family:var(--serif);font-size:1.05rem;font-weight:600;margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:var(--border-light)}
+.conclusion-body{font-size:13px;line-height:1.85;font-family:var(--serif);font-style:italic;color:var(--ink2)}
+.conclusion-body strong{font-style:normal;color:var(--ink)}
+.site-footer{border-top:3px double var(--ink);padding:1.1rem 2.5rem;font-size:11px;color:var(--ink3);display:flex;justify-content:space-between;align-items:center;margin-top:3rem}
+.footer-brand{font-family:var(--serif);font-weight:600;color:var(--ink);font-size:12.5px;font-style:italic}
+@media(max-width:768px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+  .masthead{font-size:1.8rem}
+  .wrap{padding:0 1rem 2rem}
+  .site-header{padding-left:1rem;padding-right:1rem}
+}
+</style>
+</head>
+<body>
 
+<header class="site-header">
+  <div class="hd-top">
+    <div>
+      <div class="masthead">Jannah <em>New</em></div>
+      <div style="font-size:10.5px;color:var(--ink3);margin-top:.2rem;letter-spacing:.1em;text-transform:uppercase">Campaign Intelligence Report</div>
+    </div>
+    <div class="hd-meta">
+      <strong>Jannah New</strong><br>
+      ID: 1050294216323919<br>
+      Business: Zaskia Sungkar<br>
+      Currency: IDR
+    </div>
+  </div>
+  <hr class="hd-rule">
+  <div class="hd-sub">
+    <span>Meta Ads</span>
+    <span>CTWA &amp; LPWA Funnel</span>
+    <span>5 Campaign Aktif · 20 Mei — 2 Juni 2026</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- KPI -->
+  <div class="section-title">Ringkasan Akun <em>5 campaign aktif · 20 Mei — 2 Juni 2026</em></div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-lbl">Total Spend</div>
+      <div class="kpi-val">5,65jt</div>
+      <div class="kpi-sub">Rp 5.650.944</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Total Results</div>
+      <div class="kpi-val hi">219</div>
+      <div class="kpi-sub">Seluruh campaign</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Avg. CPR</div>
+      <div class="kpi-val">25,80rb</div>
+      <div class="kpi-sub">Rp 25.803</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Total Reach</div>
+      <div class="kpi-val">91,70rb</div>
+      <div class="kpi-sub">Unique accounts</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Best Campaign</div>
+      <div class="kpi-val hi" style="font-size:1rem;line-height:1.4;padding-top:.15rem">LPWA · Wulan</div>
+      <div class="kpi-sub">CPR Rp 15.917</div>
+    </div>
+  </div>
+
+  <!-- OVERVIEW TABLE -->
+  <div class="section-title">Perbandingan Campaign</div>
+  <table class="ov-table">
+    <thead><tr>
+      <th>Campaign</th><th>Type</th><th>Spend</th><th>Reach</th>
+      <th>Freq</th><th>Results</th><th>CPR</th><th>CTR</th>
+      <th>Engagement</th><th>Status</th>
+    </tr></thead>
+    <tbody>
+      <tr class="best-row">
+        <td><span class="camp-link" onclick="switchTab(0)">Sales | LPWA | Wulan | 05/05/2026 ★</span></td>
+        <td><span class="type-pill">LPWA</span></td>
+        <td class="num">1,38jt</td>
+        <td class="num g">24.935</td>
+        <td class="num w">2.62</td>
+        <td class="num">87</td>
+        <td class="num g">Rp 15.917</td>
+        <td class="num g">4.96%</td>
+        <td class="num g">4.900</td>
+        <td><span class="badge badge-g">✓ Baik</span></td>
+      </tr>
+      <tr>
+        <td><span class="camp-link" onclick="switchTab(1)">Sales | Paket Umroh Agustus 2026 | Wulan</span></td>
+        <td><span class="type-pill">CTWA</span></td>
+        <td class="num">1,11jt</td>
+        <td class="num g">28.227</td>
+        <td class="num g">1.17</td>
+        <td class="num">37</td>
+        <td class="num w">Rp 30.016</td>
+        <td class="num w">1.20%</td>
+        <td class="num w">3.003</td>
+        <td><span class="badge badge-w">⚠ Waspada</span></td>
+      </tr>
+      <tr>
+        <td><span class="camp-link" onclick="switchTab(2)">Sales | Paket Umroh September 2026 | Sisca</span></td>
+        <td><span class="type-pill">CTWA</span></td>
+        <td class="num">1,07jt</td>
+        <td class="num g">26.273</td>
+        <td class="num g">1.20</td>
+        <td class="num">36</td>
+        <td class="num w">Rp 29.770</td>
+        <td class="num b">0.97%</td>
+        <td class="num g">4.525</td>
+        <td><span class="badge badge-w">⚠ Waspada</span></td>
+      </tr>
+      <tr>
+        <td><span class="camp-link" onclick="switchTab(3)">Sales | Paket Umroh Juli 2026 | Sisca</span></td>
+        <td><span class="type-pill">CTWA</span></td>
+        <td class="num">1,17jt</td>
+        <td class="num w">5.844</td>
+        <td class="num w">1.88</td>
+        <td class="num">33</td>
+        <td class="num b">Rp 35.593</td>
+        <td class="num w">2.92%</td>
+        <td class="num b">243</td>
+        <td><span class="badge badge-b">🔴 Kritis</span></td>
+      </tr>
+      <tr>
+        <td><span class="camp-link" onclick="switchTab(4)">SALES | MOFU | 23/05/2026</span></td>
+        <td><span class="type-pill">CTWA</span></td>
+        <td class="num">909rb</td>
+        <td class="num b">6.425</td>
+        <td class="num b">3.30</td>
+        <td class="num">26</td>
+        <td class="num b">Rp 34.973</td>
+        <td class="num w">1.84%</td>
+        <td class="num w">1.607</td>
+        <td><span class="badge badge-b">🔴 Kritis</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- TABS -->
+  <div class="section-title">Analisis Per Campaign <em>klik tab untuk detail</em></div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab(0)"><span class="dot dot-g"></span>LPWA · Wulan</button>
+    <button class="tab-btn" onclick="switchTab(1)"><span class="dot dot-w"></span>Umroh Agustus · Wulan</button>
+    <button class="tab-btn" onclick="switchTab(2)"><span class="dot dot-w"></span>Umroh September · Sisca</button>
+    <button class="tab-btn" onclick="switchTab(3)"><span class="dot dot-b"></span>Umroh Juli · Sisca</button>
+    <button class="tab-btn" onclick="switchTab(4)"><span class="dot dot-b"></span>MOFU</button>
+  </div>
+
+  <!-- PANEL 0: LPWA Wulan -->
+  <div class="camp-panel active" id="panel-0">
+    <div class="cp-head">
+      <div>
+        <div class="cp-title">Sales | LPWA | Wulan | 05/05/2026 <span class="type-pill">LPWA</span></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:.3rem">Result type: Add to Cart · Spend: Rp 1.384.750</div>
+      </div>
+      <div class="cp-meta"><span class="badge badge-g">✓ Baik</span><br>Avg CPR akun: <strong>Rp 25.803</strong></div>
+    </div>
+    <div class="summary-box">"Campaign terbaik di periode ini dengan CPR paling efisien (Rp 15.917). CTR 4.96% menunjukkan creative dan targeting sangat relevan — jauh di atas benchmark LPWA 3%. Frequency 2.62 mulai mendekati batas, tapi performa masih sangat kuat. Prioritas utama untuk di-scale."</div>
+    <table class="mx-table">
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Status</th><th>Interpretasi</th></tr></thead>
+      <tbody>
+        <tr><td class="mn">Reach</td><td class="mv g">24.935</td><td>✅ Baik</td><td class="mi">Jangkauan unik cukup baik. Masih ada ruang untuk ekspansi audience lebih luas.</td></tr>
+        <tr><td class="mn">Impressions</td><td class="mv">65.336</td><td>⚠ Cukup</td><td class="mi">Total tayangan. Rasio impressions/reach = 2.62 (sama dengan frequency).</td></tr>
+        <tr><td class="mn">Frequency</td><td class="mv w">2.62</td><td>⚠ Cukup</td><td class="mi">Mendekati zona bahaya (>3). Siapkan creative baru sebelum performa mulai turun.</td></tr>
+        <tr><td class="mn">Results</td><td class="mv">87 (Add to Cart)</td><td>⚠ Cukup</td><td class="mi">Hasil langsung dari iklan. Konversi rate: 0.35% dari reach.</td></tr>
+        <tr><td class="mn">Cost per Result</td><td class="mv g">Rp 15.917</td><td>✅ Baik</td><td class="mi">38% di bawah rata-rata akun (Rp 25.803). Sangat efisien — sinyal kuat untuk scale.</td></tr>
+        <tr><td class="mn">CTR (Link Click)</td><td class="mv g">4.96%</td><td>✅ Baik</td><td class="mi">Benchmark LPWA: >3% baik. CTR 4.96% jauh di atas benchmark — creative sangat relevan.</td></tr>
+        <tr><td class="mn">Post Save</td><td class="mv g">34</td><td>✅ Baik</td><td class="mi">Indikator purchase intent tinggi — audience menyimpan konten sebagai referensi pembelian.</td></tr>
+        <tr><td class="mn">Post Share</td><td class="mv w">6</td><td>⚠ Cukup</td><td class="mi">Viralitas organik cukup. Ada potensi untuk mendorong lebih banyak share.</td></tr>
+        <tr><td class="mn">Post Reaction</td><td class="mv g">340</td><td>✅ Baik</td><td class="mi">Reaction rate 1.36% dari reach. Audience engage secara positif dengan konten.</td></tr>
+        <tr><td class="mn">Page Engagement</td><td class="mv g">4.900</td><td>✅ Baik</td><td class="mi">Engagement rate 19.65% dari reach — sangat tinggi. Konten sangat resonan.</td></tr>
+        <tr><td class="mn">Comments</td><td class="mv w">4</td><td>⚠ Cukup</td><td class="mi">Komentar rendah. Tambahkan pertanyaan di copy untuk mendorong social proof lebih.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div>
+        <div class="box-title">Diagnosis Masalah</div>
+        <div class="issue"><span class="issue-n">01</span><span>Frequency 2.62 mendekati zona bahaya. Siapkan creative baru sebelum performa turun di minggu ke depan.</span></div>
+        <div class="issue"><span class="issue-n">02</span><span>Komentar sangat rendah (4) padahal engagement tinggi — social proof belum optimal untuk membantu closing.</span></div>
+      </div>
+      <div>
+        <div class="box-title">Rekomendasi Actionable</div>
+        <div class="rec">
+          <div class="rec-title">→ Scale Budget Segera</div>
+          <div class="rec-detail">CPR Rp 15.917 dan CTR 4.96% adalah sinyal terkuat di akun. Naikkan budget 20–30% sekarang selagi performa masih prima.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Hari ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Siapkan Creative Rotasi</div>
+          <div class="rec-detail">Frequency 2.62 mendekati batas. Siapkan 2–3 variasi creative baru agar siap dirotasi sebelum frequency melewati 3.0.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Duplikasi ke Lookalike Baru</div>
+          <div class="rec-detail">Performa kuat tapi reach masih 24K. Duplicate campaign ke Lookalike 2–5% untuk ekspansi tanpa mengganggu campaign existing.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Sedang</span><span class="tag tag-gold">Sedang</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 1: Umroh Agustus Wulan -->
+  <div class="camp-panel" id="panel-1">
+    <div class="cp-head">
+      <div>
+        <div class="cp-title">Sales | Paket Umroh Agustus 2026 | Wulan <span class="type-pill">CTWA</span></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:.3rem">Result type: Pesan Dimulai · Spend: Rp 1.110.596</div>
+      </div>
+      <div class="cp-meta"><span class="badge badge-w">⚠ Waspada</span><br>Avg CPR akun: <strong>Rp 25.803</strong></div>
+    </div>
+    <div class="summary-box">"Distribusi audience terbaik di akun — reach 28.227 dengan frequency sangat sehat (1.17). Namun CTR 1.20% masih di bawah potensi untuk CTWA. CPR Rp 30.016 sedikit di atas rata-rata akun. Optimasi di sisi creative CTA dapat mendorong efisiensi biaya secara signifikan."</div>
+    <table class="mx-table">
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Status</th><th>Interpretasi</th></tr></thead>
+      <tbody>
+        <tr><td class="mn">Reach</td><td class="mv g">28.227</td><td>✅ Baik</td><td class="mi">Reach tertinggi di akun. Distribusi audience sangat efektif dan luas.</td></tr>
+        <tr><td class="mn">Impressions</td><td class="mv">32.984</td><td>⚠ Cukup</td><td class="mi">Total tayangan cukup proporsional dengan reach.</td></tr>
+        <tr><td class="mn">Frequency</td><td class="mv g">1.17</td><td>✅ Baik</td><td class="mi">Frequency sangat sehat — audience belum jenuh sama sekali. Ada ruang besar untuk scale.</td></tr>
+        <tr><td class="mn">Results</td><td class="mv">37 (Pesan Dimulai)</td><td>⚠ Cukup</td><td class="mi">Konversi rate: 0.13% dari reach. Masih ada ruang untuk ditingkatkan.</td></tr>
+        <tr><td class="mn">Cost per Result</td><td class="mv w">Rp 30.016</td><td>⚠ Cukup</td><td class="mi">Sedikit di atas rata-rata akun (Rp 25.803). Optimasi CTR akan langsung menurunkan CPR.</td></tr>
+        <tr><td class="mn">CTR (Link Click)</td><td class="mv w">1.20%</td><td>⚠ Cukup</td><td class="mi">Benchmark CTWA: >2% baik. CTR 1.20% masih di zona cukup — CTA perlu diperkuat.</td></tr>
+        <tr><td class="mn">Post Save</td><td class="mv b">1</td><td>🔴 Perlu Perbaikan</td><td class="mi">Post save sangat rendah — konten belum cukup compelling untuk disimpan audience.</td></tr>
+        <tr><td class="mn">Post Share</td><td class="mv b">3</td><td>⚠ Cukup</td><td class="mi">Share masih rendah. Konten belum mendorong viralitas organik.</td></tr>
+        <tr><td class="mn">Post Reaction</td><td class="mv w">56</td><td>⚠ Cukup</td><td class="mi">Reaction rate 0.20% dari reach — perlu ditingkatkan dengan konten yang lebih engaging.</td></tr>
+        <tr><td class="mn">Page Engagement</td><td class="mv w">3.003</td><td>⚠ Cukup</td><td class="mi">Engagement rate 10.64% dari reach — cukup baik, tapi bisa lebih tinggi dengan CTA yang kuat.</td></tr>
+        <tr><td class="mn">Comments</td><td class="mv b">1</td><td>🔴 Perlu Perbaikan</td><td class="mi">Komentar hampir tidak ada — social proof sangat minim untuk membantu keputusan beli.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div>
+        <div class="box-title">Diagnosis Masalah</div>
+        <div class="issue"><span class="issue-n">01</span><span>CTR 1.20% di bawah benchmark CTWA. Creative kurang memotivasi audience untuk klik dan mulai chat.</span></div>
+        <div class="issue"><span class="issue-n">02</span><span>Post save (1) dan comment (1) sangat rendah — social proof hampir nol, menghambat kepercayaan calon pembeli.</span></div>
+        <div class="issue"><span class="issue-n">03</span><span>CPR Rp 30.016 sedikit di atas rata-rata. Langsung turun jika CTR berhasil dinaikkan.</span></div>
+      </div>
+      <div>
+        <div class="box-title">Rekomendasi Actionable</div>
+        <div class="rec">
+          <div class="rec-title">→ Perkuat CTA di Creative</div>
+          <div class="rec-detail">CTR 1.20% masih bisa didorong ke >2%. Tambahkan CTA eksplisit seperti "Chat Sekarang" atau "Tanya Jadwal" langsung di visual dan caption.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Tambahkan Elemen Social Proof</div>
+          <div class="rec-detail">Masukkan testimoni jamaah atau jumlah seat tersisa di creative untuk meningkatkan urgensi dan kepercayaan — ini langsung mendorong klik dan chat.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Scale Setelah CTR Membaik</div>
+          <div class="rec-detail">Frequency 1.17 sangat sehat — ada banyak ruang untuk scale. Naikkan budget setelah CTR berhasil diperbaiki dengan creative baru.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">2 minggu ini</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 2: Umroh September Sisca -->
+  <div class="camp-panel" id="panel-2">
+    <div class="cp-head">
+      <div>
+        <div class="cp-title">Sales | Paket Umroh September 2026 | Sisca <span class="type-pill">CTWA</span></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:.3rem">Result type: Pesan Dimulai · Spend: Rp 1.071.729</div>
+      </div>
+      <div class="cp-meta"><span class="badge badge-w">⚠ Waspada</span><br>Avg CPR akun: <strong>Rp 25.803</strong></div>
+    </div>
+    <div class="summary-box">"Reach luas (26.273) dengan frequency sangat sehat (1.20) — distribusi audience efektif. Namun CTR 0.97% di bawah benchmark CTWA minimum, artinya creative belum cukup mendorong audience untuk klik. Page engagement 4.525 menunjukkan konten sebenarnya ditonton, tapi tidak ada yang klik — gap ini perlu segera ditutup."</div>
+    <table class="mx-table">
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Status</th><th>Interpretasi</th></tr></thead>
+      <tbody>
+        <tr><td class="mn">Reach</td><td class="mv g">26.273</td><td>✅ Baik</td><td class="mi">Jangkauan luas dan efektif. Audience pool sudah sangat baik.</td></tr>
+        <tr><td class="mn">Impressions</td><td class="mv">31.591</td><td>⚠ Cukup</td><td class="mi">Total tayangan proporsional dengan reach dan frequency yang sehat.</td></tr>
+        <tr><td class="mn">Frequency</td><td class="mv g">1.20</td><td>✅ Baik</td><td class="mi">Sangat sehat — audience belum jenuh. Ruang besar untuk scale jika CTR diperbaiki.</td></tr>
+        <tr><td class="mn">Results</td><td class="mv">36 (Pesan Dimulai)</td><td>⚠ Cukup</td><td class="mi">Konversi rate: 0.14% dari reach.</td></tr>
+        <tr><td class="mn">Cost per Result</td><td class="mv w">Rp 29.770</td><td>⚠ Cukup</td><td class="mi">Sedikit di atas rata-rata akun. Akan membaik otomatis jika CTR naik.</td></tr>
+        <tr><td class="mn">CTR (Link Click)</td><td class="mv b">0.97%</td><td>🔴 Perlu Perbaikan</td><td class="mi">Benchmark CTWA: >2% baik, >1% minimum. CTR 0.97% di bawah batas minimum — perlu perbaikan segera.</td></tr>
+        <tr><td class="mn">Post Save</td><td class="mv b">1</td><td>🔴 Perlu Perbaikan</td><td class="mi">Sangat rendah — konten ditonton tapi tidak disimpan. Purchase intent rendah.</td></tr>
+        <tr><td class="mn">Post Share</td><td class="mv b">1</td><td>🔴 Perlu Perbaikan</td><td class="mi">Viralitas organik hampir nol.</td></tr>
+        <tr><td class="mn">Post Reaction</td><td class="mv b">47</td><td>⚠ Cukup</td><td class="mi">Reaction rate 0.18% dari reach — sangat rendah untuk konten yang reach-nya besar.</td></tr>
+        <tr><td class="mn">Page Engagement</td><td class="mv g">4.525</td><td>✅ Baik</td><td class="mi">Engagement rate 17.22% dari reach — tinggi. Konten ditonton tapi tidak diklik. Ada gap besar antara engagement dan CTR.</td></tr>
+        <tr><td class="mn">Comments</td><td class="mv w">4</td><td>⚠ Cukup</td><td class="mi">Ada sedikit interaksi dua arah, tapi belum cukup sebagai social proof.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div>
+        <div class="box-title">Diagnosis Masalah</div>
+        <div class="issue"><span class="issue-n">01</span><span>CTR 0.97% di bawah benchmark minimum CTWA. Engagement tinggi tapi tidak ada yang klik — berarti konten menarik tapi CTA tidak cukup kuat atau tidak jelas.</span></div>
+        <div class="issue"><span class="issue-n">02</span><span>Gap besar antara page engagement (4.525) dan CTR — audience menonton video tapi tidak terdorong untuk chat. Perlu CTA eksplisit dan urgency.</span></div>
+        <div class="issue"><span class="issue-n">03</span><span>Post save (1) dan post share (1) sangat rendah — konten belum memiliki nilai yang cukup untuk disimpan atau dibagikan.</span></div>
+      </div>
+      <div>
+        <div class="box-title">Rekomendasi Actionable</div>
+        <div class="rec">
+          <div class="rec-title">→ Perbaiki CTA — Prioritas Utama</div>
+          <div class="rec-detail">CTR 0.97% adalah masalah utama. Tambahkan CTA yang sangat eksplisit di 3 detik pertama video dan di caption: "Klik untuk info harga" atau "Cek kursi September."</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Hari ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Tambahkan Urgensi di Konten</div>
+          <div class="rec-detail">Tampilkan sisa kursi, countdown keberangkatan, atau harga early bird yang akan berakhir. Urgensi nyata mendorong click-to-chat lebih efektif dari sekadar informasi produk.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Audit Creative Format</div>
+          <div class="rec-detail">Engagement tinggi tapi CTR rendah bisa jadi karena format video terlalu panjang atau CTA muncul terlambat. Coba format short-form dengan CTA di 3 detik pertama.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Sedang</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 3: Umroh Juli Sisca -->
+  <div class="camp-panel" id="panel-3">
+    <div class="cp-head">
+      <div>
+        <div class="cp-title">Sales | Paket Umroh Juli 2026 | Sisca <span class="type-pill">CTWA</span></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:.3rem">Result type: Pesan Dimulai · Spend: Rp 1.174.559</div>
+      </div>
+      <div class="cp-meta"><span class="badge badge-b">🔴 Kritis</span><br>Avg CPR akun: <strong>Rp 25.803</strong></div>
+    </div>
+    <div class="summary-box">"Campaign dengan masalah paling mendasar — reach hanya 5.844 padahal spend Rp 1.17jt, artinya budget terbuang untuk menjangkau audience yang sangat sempit. CPR Rp 35.593 tertinggi kedua di akun. Audience pool harus diperluas segera, atau campaign ini perlu dievaluasi ulang secara menyeluruh."</div>
+    <table class="mx-table">
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Status</th><th>Interpretasi</th></tr></thead>
+      <tbody>
+        <tr><td class="mn">Reach</td><td class="mv b">5.844</td><td>🔴 Perlu Perbaikan</td><td class="mi">Reach sangat sempit untuk budget Rp 1.17jt. Budget terkonsentrasi ke audience yang terlalu kecil.</td></tr>
+        <tr><td class="mn">Impressions</td><td class="mv">11.014</td><td>⚠ Cukup</td><td class="mi">Impressions tinggi relatif terhadap reach — menunjukkan audience kecil yang sering melihat iklan.</td></tr>
+        <tr><td class="mn">Frequency</td><td class="mv w">1.88</td><td>⚠ Cukup</td><td class="mi">Frequency mendekati 2.0 — dengan audience sekecil ini, akan cepat naik ke zona bahaya.</td></tr>
+        <tr><td class="mn">Results</td><td class="mv">33 (Pesan Dimulai)</td><td>⚠ Cukup</td><td class="mi">Konversi rate: 0.56% dari reach — relatif tinggi, tapi karena reach-nya kecil.</td></tr>
+        <tr><td class="mn">Cost per Result</td><td class="mv b">Rp 35.593</td><td>🔴 Perlu Perbaikan</td><td class="mi">38% di atas rata-rata akun (Rp 25.803). Audience sempit menyebabkan CPM lebih mahal.</td></tr>
+        <tr><td class="mn">CTR (Link Click)</td><td class="mv w">2.92%</td><td>⚠ Cukup</td><td class="mi">Benchmark CTWA: >2% baik. CTR 2.92% sudah baik — masalah bukan di creative tapi di audience size.</td></tr>
+        <tr><td class="mn">Post Save</td><td class="mv b">1</td><td>🔴 Perlu Perbaikan</td><td class="mi">Sangat rendah untuk ukuran spend.</td></tr>
+        <tr><td class="mn">Post Share</td><td class="mv w">3</td><td>⚠ Cukup</td><td class="mi">Cukup, tapi terbatas oleh kecilnya reach.</td></tr>
+        <tr><td class="mn">Post Reaction</td><td class="mv g">78</td><td>✅ Baik</td><td class="mi">Reaction rate 1.33% dari reach — tinggi, membuktikan creative relevan untuk audience ini.</td></tr>
+        <tr><td class="mn">Page Engagement</td><td class="mv b">243</td><td>🔴 Perlu Perbaikan</td><td class="mi">Engagement rate 4.16% dari reach — rendah secara absolut karena reach sangat kecil.</td></tr>
+        <tr><td class="mn">Comments</td><td class="mv b">1</td><td>🔴 Perlu Perbaikan</td><td class="mi">Hampir tidak ada social proof dari komentar.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div>
+        <div class="box-title">Diagnosis Masalah</div>
+        <div class="issue"><span class="issue-n">01</span><span>Reach 5.844 terlalu sempit untuk budget Rp 1.17jt. Ini penyebab utama CPR tinggi — CPM mahal karena audience pool kecil.</span></div>
+        <div class="issue"><span class="issue-n">02</span><span>CPR Rp 35.593 tertinggi kedua di akun — 38% di atas rata-rata. Langsung membaik jika audience diperluas.</span></div>
+        <div class="issue"><span class="issue-n">03</span><span>Dengan audience sekecil ini, frequency akan cepat naik ke >3 dan performa akan turun drastis dalam beberapa hari ke depan.</span></div>
+      </div>
+      <div>
+        <div class="box-title">Rekomendasi Actionable</div>
+        <div class="rec">
+          <div class="rec-title">→ Perluas Audience Segera</div>
+          <div class="rec-detail">Tambahkan Lookalike 1–3% dari purchaser atau chat starter. CTR 2.92% bagus — creative sudah benar, hanya audience yang perlu diperluas agar CPM turun dan reach naik.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Hari ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Pertimbangkan Jadwal Juli vs Agustus</div>
+          <div class="rec-detail">Umroh Juli lebih dekat dari Agustus — segmen audience yang dicari lebih spesifik dan mungkin lebih kecil. Pertimbangkan untuk menggabungkan targeting atau memperluas ke keberangkatan Q3.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Sedang</span><span class="tag tag-gold">Sedang</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANEL 4: MOFU -->
+  <div class="camp-panel" id="panel-4">
+    <div class="cp-head">
+      <div>
+        <div class="cp-title">SALES | MOFU | 23/05/2026 <span class="type-pill">CTWA</span></div>
+        <div style="font-size:11px;color:var(--ink3);margin-top:.3rem">Result type: Pesan Dimulai · Spend: Rp 909.310</div>
+      </div>
+      <div class="cp-meta"><span class="badge badge-b">🔴 Kritis</span><br>Avg CPR akun: <strong>Rp 25.803</strong></div>
+    </div>
+    <div class="summary-box">"Campaign dengan ad fatigue paling parah di akun — frequency 3.30 melewati batas kritis. Audience yang sama sudah melihat iklan ini rata-rata 3.3 kali, menyebabkan banner blindness dan penurunan performa. Tindakan perbaikan harus dilakukan hari ini, bukan minggu depan."</div>
+    <table class="mx-table">
+      <thead><tr><th>Metrik</th><th>Nilai</th><th>Status</th><th>Interpretasi</th></tr></thead>
+      <tbody>
+        <tr><td class="mn">Reach</td><td class="mv b">6.425</td><td>🔴 Perlu Perbaikan</td><td class="mi">Reach sempit untuk MOFU campaign. Audience retargeting yang terlalu kecil memperparah frequency.</td></tr>
+        <tr><td class="mn">Impressions</td><td class="mv">21.195</td><td>🔴 Perlu Perbaikan</td><td class="mi">21.195 impressions dari hanya 6.425 orang — rata-rata setiap orang melihat 3.3 kali.</td></tr>
+        <tr><td class="mn">Frequency</td><td class="mv b">3.30</td><td>🔴 Perlu Perbaikan</td><td class="mi">KRITIS — melewati threshold 3.0. Audience jenuh. Iklan kehilangan efektivitas setiap hari yang berlalu.</td></tr>
+        <tr><td class="mn">Results</td><td class="mv">26 (Pesan Dimulai)</td><td>⚠ Cukup</td><td class="mi">Konversi rate 0.40% dari reach — masih ada yang convert meski audience sudah jenuh.</td></tr>
+        <tr><td class="mn">Cost per Result</td><td class="mv b">Rp 34.973</td><td>🔴 Perlu Perbaikan</td><td class="mi">35% di atas rata-rata akun. Langsung sebanding dengan frequency yang tinggi.</td></tr>
+        <tr><td class="mn">CTR (Link Click)</td><td class="mv w">1.84%</td><td>⚠ Cukup</td><td class="mi">Benchmark CTWA: >2% baik. CTR 1.84% sudah menurun akibat ad fatigue — akan terus turun.</td></tr>
+        <tr><td class="mn">Post Save</td><td class="mv b">3</td><td>⚠ Cukup</td><td class="mi">Sangat rendah — audience sudah tidak tertarik menyimpan konten yang berulang kali dilihat.</td></tr>
+        <tr><td class="mn">Post Share</td><td class="mv b">3</td><td>⚠ Cukup</td><td class="mi">Share minimal — konten tidak mendorong viralitas.</td></tr>
+        <tr><td class="mn">Post Reaction</td><td class="mv w">91</td><td>⚠ Cukup</td><td class="mi">Reaction rate 1.42% dari reach — ada engagement tapi menurun seiring fatigue.</td></tr>
+        <tr><td class="mn">Page Engagement</td><td class="mv w">1.607</td><td>⚠ Cukup</td><td class="mi">Engagement rate 25.01% dari reach — tinggi karena audience sudah terexpose berkali-kali.</td></tr>
+        <tr><td class="mn">Comments</td><td class="mv b">0</td><td>🔴 Perlu Perbaikan</td><td class="mi">Tidak ada komentar sama sekali — social proof nol. Audience sudah acuh terhadap iklan ini.</td></tr>
+      </tbody>
+    </table>
+    <div class="two-col">
+      <div>
+        <div class="box-title">Diagnosis Masalah</div>
+        <div class="issue"><span class="issue-n">01</span><span>Frequency 3.30 — kritis. Audience sudah jenuh dan terus memburuk setiap hari. Ini penyebab langsung CPR tinggi dan CTR yang stagnan.</span></div>
+        <div class="issue"><span class="issue-n">02</span><span>Reach 6.425 sangat sempit untuk budget Rp 909K. Audience MOFU terlalu kecil — perlu diperluas atau di-refresh.</span></div>
+        <div class="issue"><span class="issue-n">03</span><span>Tidak ada komentar (0) — social proof benar-benar nol, memperlemah konversi dari audience MOFU yang sedang dipertimbangkan.</span></div>
+        <div class="issue"><span class="issue-n">04</span><span>CPR Rp 34.973 — 35% di atas rata-rata akun. Akan terus naik jika frequency tidak diturunkan.</span></div>
+      </div>
+      <div>
+        <div class="box-title">Rekomendasi Actionable</div>
+        <div class="rec">
+          <div class="rec-title">→ Ganti Creative Hari Ini</div>
+          <div class="rec-detail">Frequency 3.30 adalah sinyal darurat. Ganti visual dan copy sekarang juga. Untuk MOFU, coba angle berbeda: testimoni, demo produk, atau penawaran spesifik yang belum pernah ditampilkan.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Hari ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Perluas Audience MOFU</div>
+          <div class="rec-detail">Audience 6.425 orang terlalu sempit. Perluas definisi MOFU: tambahkan video viewers 50–95%, website visitors, atau engagement dalam 60–90 hari (bukan hanya 30 hari).</div>
+          <div class="rec-tags"><span class="tag tag-hi">Tinggi</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Hari ini</span></div>
+        </div>
+        <div class="rec">
+          <div class="rec-title">→ Aktifkan Social Proof</div>
+          <div class="rec-detail">Tambahkan komentar seed berupa pertanyaan atau boost post dengan komentar organik. Untuk MOFU, social proof adalah faktor kritis dalam keputusan final pembelian.</div>
+          <div class="rec-tags"><span class="tag tag-hi">Sedang</span><span class="tag tag-gold">Mudah</span><span class="tag tag-time">Minggu ini</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIORITY MATRIX -->
+  <div class="section-title">Matriks Prioritas 7 Hari ke Depan</div>
+  <table class="pr-table">
+    <thead><tr><th>#</th><th>Rekomendasi</th><th>Campaign</th><th>Dampak</th><th>Kesulitan</th><th>Timeline</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="pr-num">1</span></td>
+        <td><div class="pr-rec">Ganti Creative & Perluas Audience MOFU</div></td>
+        <td><div class="pr-camp">SALES | MOFU</div></td>
+        <td><span class="pill pill-h">Tinggi</span></td>
+        <td><span class="pill pill-easy">Mudah</span></td>
+        <td style="font-size:11px">Hari ini</td>
+      </tr>
+      <tr>
+        <td><span class="pr-num">2</span></td>
+        <td><div class="pr-rec">Scale Budget LPWA Wulan</div></td>
+        <td><div class="pr-camp">LPWA | Wulan</div></td>
+        <td><span class="pill pill-h">Tinggi</span></td>
+        <td><span class="pill pill-easy">Mudah</span></td>
+        <td style="font-size:11px">Hari ini</td>
+      </tr>
+      <tr>
+        <td><span class="pr-num">3</span></td>
+        <td><div class="pr-rec">Perluas Audience Umroh Juli</div></td>
+        <td><div class="pr-camp">Umroh Juli | Sisca</div></td>
+        <td><span class="pill pill-h">Tinggi</span></td>
+        <td><span class="pill pill-easy">Mudah</span></td>
+        <td style="font-size:11px">Hari ini</td>
+      </tr>
+      <tr>
+        <td><span class="pr-num">4</span></td>
+        <td><div class="pr-rec">Perkuat CTA — Umroh September</div></td>
+        <td><div class="pr-camp">Umroh September | Sisca</div></td>
+        <td><span class="pill pill-h">Tinggi</span></td>
+        <td><span class="pill pill-easy">Mudah</span></td>
+        <td style="font-size:11px">Minggu ini</td>
+      </tr>
+      <tr>
+        <td><span class="pr-num">5</span></td>
+        <td><div class="pr-rec">Perkuat CTA & Social Proof — Umroh Agustus</div></td>
+        <td><div class="pr-camp">Umroh Agustus | Wulan</div></td>
+        <td><span class="pill pill-h">Tinggi</span></td>
+        <td><span class="pill pill-easy">Mudah</span></td>
+        <td style="font-size:11px">Minggu ini</td>
+      </tr>
+      <tr>
+        <td><span class="pr-num">6</span></td>
+        <td><div class="pr-rec">Siapkan Creative Rotasi LPWA</div></td>
+        <td><div class="pr-camp">LPWA | Wulan</div></td>
+        <td><span class="pill pill-h">Tinggi</span></td>
+        <td><span class="pill pill-easy">Mudah</span></td>
+        <td style="font-size:11px">Minggu ini</td>
+      </tr>
+      <tr>
+        <td><span class="pr-num">7</span></td>
+        <td><div class="pr-rec">Duplikasi LPWA ke Lookalike Baru</div></td>
+        <td><div class="pr-camp">LPWA | Wulan</div></td>
+        <td><span class="pill pill-m">Sedang</span></td>
+        <td><span class="pill pill-easy">Sedang</span></td>
+        <td style="font-size:11px">Minggu ini</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- CONCLUSION -->
+  <div class="conclusion">
+    <div class="conclusion-title">Kesimpulan Eksekutif</div>
+    <div class="conclusion-body">
+      Dari 5 campaign aktif periode 20 Mei — 2 Juni 2026, <strong>LPWA Wulan</strong> adalah yang terbaik dengan CPR Rp 15.917 dan CTR 4.96% — jauh di atas semua campaign lain. Prioritas utama adalah <strong>men-scale budget campaign ini segera</strong> sambil menyiapkan creative rotasi karena frequency mulai mendekati 2.62.
+      <strong>2 campaign memerlukan tindakan darurat hari ini</strong>: MOFU dengan frequency kritis 3.30 harus diganti creative-nya sekarang, dan Umroh Juli dengan reach 5.844 yang terlalu sempit harus diperluas targeting-nya.
+      Campaign Umroh Agustus dan September memiliki foundation distribusi audience yang kuat (frequency sehat, reach luas) namun CTR keduanya masih di bawah potensi — <strong>quick win terbesar adalah memperbaiki CTA di kedua campaign ini dalam minggu ini</strong> untuk langsung menurunkan CPR.
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-brand">Jannah New · Campaign Intelligence</div>
+  <div>Meta Ads · 20 Mei — 2 Juni 2026 · 5 campaigns aktif</div>
+</footer>
+
+<script>
+function switchTab(n) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i === n));
+  document.querySelectorAll('.camp-panel').forEach((p,i) => p.classList.toggle('active', i === n));
+}
+</script>
+</body>
+</html>
